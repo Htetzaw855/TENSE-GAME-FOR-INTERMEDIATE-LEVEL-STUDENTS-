@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tense Exercises by Saya Htet Zaw Htoo — Web Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --border: #1f2937;
+      --option: #0b1220;
+      --primary: #3b82f6;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --purple: #8b5cf6;
+      --cyan: #06b6d4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial;
+      background: radial-gradient(1200px 800px at 20% -10%, #102040, #0b1220 60%, #061224 100%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .container {
+      max-width: 980px;
+      width: 100%;
+      margin: 24px auto 120px;
+      padding: 0 16px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      gap: 12px;
+      align-items: center;
+    }
+    .pill {
+      background: #0b1328;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .hearts {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .heart {
+      color: #fb7185;
+      filter: drop-shadow(0 0 6px rgba(251,113,133,.35));
+      font-size: 16px;
+    }
+    .timer-bar {
+      width: 200px;
+      height: 10px;
+      background: #0a1426;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .timer-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 100%;
+      background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444);
+      transform-origin: left center;
+      transition: width .15s linear;
+    }
+    .board {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+    }
+    .question-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .q-index {
+      color: #9cc8ff;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .q-text {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 8px 0 0;
+    }
+    .hint {
+      font-size: 12px;
+      color: #8fb2ff;
+      margin-left: 4px;
+      opacity: .85;
+    }
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--option);
+      border: 1px solid #0f1a30;
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: 120ms ease;
+    }
+    .opt:hover { background: #0f1a30; }
+    .opt.disabled { pointer-events: none; opacity: .7; }
+    .opt.correct {
+      border-color: rgba(34,197,94,0.8);
+      box-shadow: inset 0 0 0 1px rgba(34,197,94,0.4), 0 0 16px rgba(34,197,94,0.18);
+    }
+    .opt.incorrect {
+      border-color: rgba(239,68,68,0.8);
+      box-shadow: inset 0 0 0 1px rgba(239,68,68,0.4), 0 0 16px rgba(239,68,68,0.18);
+    }
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      background: linear-gradient(135deg, #0b1328, #0a1a32);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 120ms ease;
+    }
+    .btn:hover { transform: translateY(-1px); background: #0e203f; }
+    .btn.primary { border-color: #1f3b68; }
+    .btn.success { border-color: #166534; color: #bbf7d0; }
+    .btn.warning { border-color: #7c5107; color: #fde68a; }
+    .btn.danger { border-color: #7f1d1d; color: #fecaca; }
+    .meta {
+      margin-top: 6px;
+      font-size: 13px;
+      color: #b6c2d6;
+    }
+    .footer {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(3, 6, 16, 0.78);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .footer-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+    .leader {
+      display: grid;
+      gap: 6px;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+    .leader .row {
+      display: flex; justify-content: space-between;
+      background: #0b1328; border: 1px solid var(--border);
+      padding: 8px 10px; border-radius: 8px;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .big {
+      font-size: 28px; font-weight: 800; margin: 6px 0;
+    }
+    .center { text-align: center; }
+    .fade { animation: fade .25s ease; }
+    @keyframes fade { from { opacity: .6; transform: translateY(2px);} to { opacity: 1; transform: translateY(0);} }
+    .note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 class="title">Tense Exercises by Saya Htet Zaw Htoo</h1>
+        <p class="subtitle">Web Game • 20 questions • Intermediate • 12 English tenses</p>
+      </div>
+      <div class="hud">
+        <span class="pill">Score: <strong id="score">0</strong></span>
+        <span class="pill">Streak: <strong id="streak">0</strong> × <strong id="mult">1.0x</strong></span>
+        <span class="pill">
+          <span class="hearts" id="hearts">
+            <span class="heart">❤</span><span class="heart">❤</span><span class="heart">❤</span>
+          </span>
+        </span>
+        <span class="pill">
+          <div class="timer-bar" title="Time left">
+            <div class="timer-fill" id="timerFill"></div>
+          </div>
+        </span>
+      </div>
+    </header>
+
+    <!-- Start Screen -->
+    <section id="screenStart" class="screen active center board fade">
+      <div class="big">Ready to test your tenses?</div>
+      <p>Answer quickly to build your combo. You have 3 lives. Use power-ups wisely!</p>
+      <div class="controls center" style="justify-content:center;">
+        <button id="btnStart" class="btn primary">Start Game</button>
+        <button id="btnHow" class="btn">How to Play</button>
+      </div>
+      <div id="howto" class="meta" style="display:none; max-width:700px; margin: 0 auto;">
+        • Each correct answer: +100 points × multiplier. Faster answers give small bonus.<br/>
+        • Wrong answer: lose 1 life and streak resets. No negative points.<br/>
+        • Power-ups (once per game each): 50-50, Reveal Hint (tense), Skip question.<br/>
+        • Timer: 25 seconds per question. Running out of time counts as wrong.<br/>
+      </div>
+      <div class="leader">
+        <div class="row"><strong>Leaderboard (Local)</strong><span></span></div>
+        <div id="leaderRows"></div>
+        <div class="note">Scores are saved only on this device.</div>
+      </div>
+    </section>
+
+    <!-- Game Screen -->
+    <section id="screenGame" class="screen board fade">
+      <div class="question-head">
+        <div>
+          <div class="q-index" id="qIndex">Q1/20</div>
+          <div class="q-text" id="qText">Question text here</div>
+          <div class="meta" id="qMeta"></div>
+        </div>
+        <div class="controls" style="justify-content:flex-end;">
+          <button id="btn5050" class="btn warning">50-50</button>
+          <button id="btnHint" class="btn success">Reveal Hint</button>
+          <button id="btnSkip" class="btn danger">Skip</button>
+        </div>
+      </div>
+      <div id="options" class="options"></div>
+      <div id="explain" class="meta" style="display:none;"></div>
+      <div class="controls">
+        <button id="btnNext" class="btn primary" disabled>Next</button>
+      </div>
+    </section>
+
+    <!-- End Screen -->
+    <section id="screenEnd" class="screen center board fade">
+      <div class="big">Game Over!</div>
+      <p id="endSummary"></p>
+      <div class="controls center" style="justify-content:center;">
+        <button id="btnReplay" class="btn primary">Play Again</button>
+        <button id="btnSaveScore" class="btn">Save to Leaderboard</button>
+        <button id="btnHome" class="btn">Home</button>
+      </div>
+      <div id="endDetails" class="meta"></div>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>Built for fun practice of the 12 English tenses</span>
+      <span>Made by Saya Htet Zaw Htoo</span>
+    </div>
+  </footer>
+
+  <script>
+    // Questions (same content, reused)
+    const QUESTIONS = [
+      { prompt: "He usually ____ breakfast at 7 a.m.", options: ["is having","has","had","will have","has had"], answerIndex: 1, tense: "Present Simple", explanation: "Present simple for routines: third-person singular takes -s." },
+      { prompt: "Listen! The birds ____ beautifully this morning.", options: ["sing","are singing","sang","have sung","will be singing"], answerIndex: 1, tense: "Present Continuous", explanation: "Action happening now: am/is/are + verb-ing." },
+      { prompt: "She ____ three reports so far this week.", options: ["wrote","has written","writes","is writing","will write"], answerIndex: 1, tense: "Present Perfect", explanation: "Unfinished time (this week): has/have + past participle." },
+      { prompt: "They ____ for two hours; let’s take a break.", options: ["study","studied","have been studying","had studied","will have studied"], answerIndex: 2, tense: "Present Perfect Continuous", explanation: "Ongoing from past to now: have/has been + verb-ing." },
+      { prompt: "When I was a child, we ____ to the countryside every summer.", options: ["go","are going","went","have gone","will go"], answerIndex: 2, tense: "Past Simple", explanation: "Finished past habit with finished time marker." },
+      { prompt: "I ____ when the phone rang.", options: ["cooked","was cooking","have cooked","am cooking","will be cooking"], answerIndex: 1, tense: "Past Continuous", explanation: "Past action in progress interrupted by another action." },
+      { prompt: "She couldn’t find her keys because she ____ them in the office.", options: ["left","has left","had left","was leaving","will have left"], answerIndex: 2, tense: "Past Perfect", explanation: "Earlier past action: had + past participle." },
+      { prompt: "He was tired because he ____ all night.", options: ["worked","was working","had been working","has been working","will have been working"], answerIndex: 2, tense: "Past Perfect Continuous", explanation: "Duration up to a past point: had been + verb-ing." },
+      { prompt: "Don’t worry, I ____ you with that.", options: ["help","am helping","will help","have helped","will be helping"], answerIndex: 2, tense: "Future Simple (will)", explanation: "Spontaneous decision/promise: will + base verb." },
+      { prompt: "This time tomorrow, we ____ over the mountains.", options: ["fly","are flying","will be flying","have flown","will have flown"], answerIndex: 2, tense: "Future Continuous", explanation: "In progress at a future time: will be + verb-ing." },
+      { prompt: "By next Friday, they ____ the bridge.", options: ["complete","are completing","will complete","will have completed","have completed"], answerIndex: 3, tense: "Future Perfect", explanation: "Finished before a future point: will have + past participle." },
+      { prompt: "By noon, she ____ for four hours.", options: ["will work","will be working","will have been working","works","has worked"], answerIndex: 2, tense: "Future Perfect Continuous", explanation: "Duration up to a future time." },
+      { prompt: "We ____ dinner when you arrive, so please join us.", options: ["have","are having","had","will have","will be having"], answerIndex: 4, tense: "Future Continuous", explanation: "Action in progress at another future time." },
+      { prompt: "He ____ in London since 2019.", options: ["lives","is living","has lived","lived","will live"], answerIndex: 2, tense: "Present Perfect", explanation: "State continuing to present with since/for." },
+      { prompt: "At 8 p.m. yesterday, I ____ a documentary.", options: ["watched","was watching","have watched","am watching","will watch"], answerIndex: 1, tense: "Past Continuous", explanation: "In progress at a past time." },
+      { prompt: "Before the meeting started, the team ____ the agenda.", options: ["reviewed","had reviewed","has reviewed","was reviewing","reviews"], answerIndex: 1, tense: "Past Perfect", explanation: "Earlier past action before another past event." },
+      { prompt: "She rarely ____ coffee in the evening.", options: ["drink","drinks","is drinking","has drunk","will drink"], answerIndex: 1, tense: "Present Simple", explanation: "Habit in present; 3rd person singular -s." },
+      { prompt: "By the time you get here, I ____ the report.", options: ["finish","am finishing","will finish","will have finished","have finished"], answerIndex: 3, tense: "Future Perfect", explanation: "Completion before a future point." },
+      { prompt: "They ____ the project all week; no wonder they’re exhausted.", options: ["work","worked","have been working","had worked","will work"], answerIndex: 2, tense: "Present Perfect Continuous", explanation: "Started past, continues to now; emphasis on duration." },
+      { prompt: "Look at those clouds! It ____ soon.", options: ["rains","is going to rain","will rain","has rained","was raining"], answerIndex: 1, tense: "Be going to (future)", explanation: "Prediction based on present evidence." }
+    ];
+
+    // Helpers
+    const $ = sel => document.querySelector(sel);
+    const shuffle = arr => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+
+    // State
+    let order = [];
+    let current = 0;
+    let score = 0;
+    let streak = 0;
+    let mult = 1.0;
+    let lives = 3;
+    let timeLeft = 25; // seconds per question
+    let timerId = null;
+    let used5050 = false, usedHint = false, usedSkip = false;
+    let startTime = 0;
+    let answered = false;
+
+    // Screens
+    const screenStart = $('#screenStart');
+    const screenGame = $('#screenGame');
+    const screenEnd = $('#screenEnd');
+
+    // HUD refs
+    const scoreEl = $('#score');
+    const streakEl = $('#streak');
+    const multEl = $('#mult');
+    const heartsEl = $('#hearts');
+    const timerFill = $('#timerFill');
+
+    // Game refs
+    const qIndexEl = $('#qIndex');
+    const qTextEl = $('#qText');
+    const qMetaEl = $('#qMeta');
+    const optionsEl = $('#options');
+    const explainEl = $('#explain');
+    const btnNext = $('#btnNext');
+    const btn5050 = $('#btn5050');
+    const btnHint = $('#btnHint');
+    const btnSkip = $('#btnSkip');
+
+    // Start screen refs
+    const btnStart = $('#btnStart');
+    const btnHow = $('#btnHow');
+    const howEl = $('#howto');
+    const leaderRows = $('#leaderRows');
+
+    // End screen refs
+    const endSummary = $('#endSummary');
+    const endDetails = $('#endDetails');
+    const btnReplay = $('#btnReplay');
+    const btnHome = $('#btnHome');
+    const btnSaveScore = $('#btnSaveScore');
+
+    function showScreen(name) {
+      [screenStart, screenGame, screenEnd].forEach(s => s.classList.remove('active'));
+      if (name === 'start') screenStart.classList.add('active');
+      if (name === 'game') screenGame.classList.add('active');
+      if (name === 'end') screenEnd.classList.add('active');
+    }
+
+    function renderHearts() {
+      heartsEl.innerHTML = '';
+      for (let i = 0; i < lives; i++) heartsEl.innerHTML += '<span class="heart">❤</span>';
+      for (let i = lives; i < 3; i++) heartsEl.innerHTML += '<span class="heart" style="opacity:.25;">❤</span>';
+    }
+
+    function updateHUD() {
+      scoreEl.textContent = Math.round(score);
+      streakEl.textContent = streak;
+      multEl.textContent = `${mult.toFixed(1)}x`;
+      renderHearts();
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      timeLeft = 25;
+      timerFill.style.width = '100%';
+      timerId = setInterval(() => {
+        timeLeft -= 0.1;
+        const pct = Math.max(0, (timeLeft / 25) * 100);
+        timerFill.style.width = pct + '%';
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          handleAnswer(null); // time out = wrong
+        }
+      }, 100);
+    }
+
+    function nextQuestion() {
+      if (current >= order.length) {
+        endGame();
+        return;
+      }
+      btnNext.disabled = true;
+      explainEl.style.display = 'none';
+      optionsEl.innerHTML = '';
+      answered = false;
+
+      const q = QUESTIONS[order[current]];
+      qIndexEl.textContent = `Q${current + 1}/${QUESTIONS.length}`;
+      qTextEl.textContent = q.prompt;
+      qMetaEl.textContent = ''; // cleared unless hint revealed
+
+      // Build option buttons
+      const opts = q.options.map((label, originalIdx) => ({ label, originalIdx }));
+      const shuffled = shuffle(opts);
+      shuffled.forEach(o => {
+        const btn = document.createElement('button');
+        btn.className = 'opt';
+        btn.dataset.idx = o.originalIdx;
+        btn.textContent = o.label;
+        btn.addEventListener('click', () => handleAnswer(parseInt(btn.dataset.idx, 10), btn));
+        optionsEl.appendChild(btn);
+      });
+
+      // Power-up availability
+      btn5050.disabled = used5050;
+      btnHint.disabled = usedHint;
+      btnSkip.disabled = usedSkip;
+
+      startTime = performance.now();
+      startTimer();
+      updateHUD();
+    }
+
+    function handleAnswer(choiceIdx, elBtn) {
+      if (answered) return;
+      answered = true;
+      clearInterval(timerId);
+
+      const q = QUESTIONS[order[current]];
+      const correct = choiceIdx === q.answerIndex;
+
+      // Mark buttons
+      const allButtons = Array.from(optionsEl.querySelectorAll('.opt'));
+      allButtons.forEach(b => b.classList.add('disabled'));
+      allButtons.forEach(b => {
+        const idx = parseInt(b.dataset.idx, 10);
+        if (idx === q.answerIndex) b.classList.add('correct');
+        if (choiceIdx !== null && idx === choiceIdx && !correct) b.classList.add('incorrect');
+      });
+
+      // Scoring
+      if (correct) {
+        const elapsed = Math.min(25, (performance.now() - startTime) / 1000);
+        const speedBonus = Math.max(0, Math.round((25 - elapsed) * 2)); // up to +50
+        streak += 1;
+        mult = Math.min(3.0, 1.0 + Math.floor(streak / 3) * 0.5); // +0.5 every 3 streaks, cap 3.0x
+        const base = 100;
+        const earned = (base + speedBonus) * mult;
+        score += earned;
+        explainEl.style.display = 'block';
+        explainEl.textContent = `Correct! +${Math.round(earned)} points (base 100, speed +${speedBonus}, ×${mult.toFixed(1)})`;
+      } else {
+        // wrong or timeout
+        streak = 0;
+        mult = 1.0;
+        lives -= 1;
+        explainEl.style.display = 'block';
+        const msg = choiceIdx === null ? 'Time’s up!' : 'Not quite.';
+        explainEl.textContent = `${msg} ${q.tense}: ${q.explanation}`;
+      }
+
+      updateHUD();
+      btnNext.disabled = false;
+
+      if (lives <= 0 || current === order.length - 1) {
+        btnNext.textContent = 'Finish';
+      } else {
+        btnNext.textContent = 'Next';
+      }
+    }
+
+    function endGame() {
+      clearInterval(timerId);
+      showScreen('end');
+      const correctCount = calcCorrectCount();
+      endSummary.textContent = `You scored ${Math.round(score)} points • ${correctCount}/${QUESTIONS.length} correct`;
+      endDetails.innerHTML = `Streak best: ${bestStreak} • Lives left: ${lives}`;
+      saveBestStreak();
+    }
+
+    // Track best streak during play
+    let bestStreak = 0;
+    function updateBestStreak() {
+      bestStreak = Math.max(bestStreak, streak);
+    }
+
+    // 50-50 power-up: removes two wrong options
+    function use5050() {
+      if (used5050) return;
+      used5050 = true;
+      const q = QUESTIONS[order[current]];
+      const buttons = Array.from(optionsEl.querySelectorAll('.opt'));
+      const wrongs = buttons.filter(b => parseInt(b.dataset.idx,10) !== q.answerIndex);
+      // pick two random wrongs to hide
+      const toHide = shuffle(wrongs).slice(0, 2);
+      toHide.forEach(b => { b.style.display = 'none'; });
+      btn5050.disabled = true;
+    }
+
+    // Hint power-up: reveal tense
+    function useHint() {
+      if (usedHint) return;
+      usedHint = true;
+      const q = QUESTIONS[order[current]];
+      qMetaEl.textContent = `Hint: ${q.tense}`;
+      btnHint.disabled = true;
+    }
+
+    // Skip power-up: treat as neutral (no penalty, no points)
+    function useSkip() {
+      if (usedSkip) return;
+      usedSkip = true;
+      btnSkip.disabled = true;
+      // Simulate neutral: reveal correct, no score change, no streak change
+      clearInterval(timerId);
+      const q = QUESTIONS[order[current]];
+      const buttons = Array.from(optionsEl.querySelectorAll('.opt'));
+      buttons.forEach(b => {
+        b.classList.add('disabled');
+        const idx = parseInt(b.dataset.idx,10);
+        if (idx === q.answerIndex) b.classList.add('correct');
+      });
+      explainEl.style.display = 'block';
+      explainEl.textContent = `Skipped. Correct answer shown. ${q.tense}: ${q.explanation}`;
+      btnNext.disabled = false;
+    }
+
+    function calcCorrectCount() {
+      // We approximate: use tracked history of correct answers
+      return historyCorrect;
+    }
+
+    // Track correct answers history
+    let historyCorrect = 0;
+
+    // Event listeners
+    btnStart.addEventListener('click', () => {
+      startGame();
+    });
+
+    btnHow.addEventListener('click', () => {
+      howEl.style.display = howEl.style.display === 'none' ? 'block' : 'none';
+    });
+
+    btnNext.addEventListener('click', () => {
+      if (lives <= 0) {
+        showScreen('end');
+        endGame();
+        return;
+      }
+      current++;
+      if (current >= order.length) {
+        endGame();
+      } else {
+        nextQuestion();
+      }
+    });
+
+    btn5050.addEventListener('click', use5050);
+    btnHint.addEventListener('click', useHint);
+    btnSkip.addEventListener('click', useSkip);
+
+    btnReplay.addEventListener('click', () => {
+      startGame();
+    });
+
+    btnHome.addEventListener('click', () => {
+      showScreen('start');
+      renderLeaderboard();
+    });
+
+    btnSaveScore.addEventListener('click', () => {
+      const name = prompt('Enter your name for the leaderboard:', 'Player');
+      if (!name) return;
+      const correctCount = historyCorrect;
+      saveLeaderboard({ name, score: Math.round(score), correct: correctCount, date: new Date().toISOString() });
+      renderLeaderboard();
+      alert('Saved!');
+    });
+
+    // Leaderboard (localStorage)
+    const LB_KEY = 'tense_game_lb_v1';
+    function loadLeaderboard() {
+      try { return JSON.parse(localStorage.getItem(LB_KEY) || '[]'); } catch { return []; }
+    }
+    function saveLeaderboardEntryList(list) {
+      localStorage.setItem(LB_KEY, JSON.stringify(list.slice(0, 10)));
+    }
+    function saveLeaderboard(entry) {
+      const list = loadLeaderboard();
+      list.push(entry);
+      list.sort((a,b) => b.score - a.score);
+      saveLeaderboardEntryList(list);
+    }
+    function renderLeaderboard() {
+      const list = loadLeaderboard();
+      leaderRows.innerHTML = '';
+      if (list.length === 0) {
+        leaderRows.innerHTML = '<div class="row"><span>No scores yet</span><span>—</span></div>';
+        return;
+      }
+      list.slice(0,10).forEach((e, i) => {
+        const date = new Date(e.date).toLocaleDateString();
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML = `<span>#${i+1} ${e.name} • ${e.correct}/20 correct</span><span>${e.score} pts • ${date}</span>`;
+        leaderRows.appendChild(row);
+      });
+    }
+
+    // Start a new game
+    function startGame() {
+      order = shuffle([...Array(QUESTIONS.length).keys()]);
+      current = 0;
+      score = 0;
+      streak = 0;
+      mult = 1.0;
+      lives = 3;
+      used5050 = usedHint = usedSkip = false;
+      bestStreak = 0;
+      historyCorrect = 0;
+      updateHUD();
+      showScreen('game');
+      nextQuestion();
+    }
+
+    // Hook into handleAnswer to track correct count and best streak
+    const originalHandleAnswer = handleAnswer;
+    handleAnswer = function(choiceIdx, elBtn) {
+      const q = QUESTIONS[order[current]];
+      const wasCorrect = choiceIdx === q.answerIndex;
+      originalHandleAnswer(choiceIdx, elBtn);
+      if (wasCorrect) {
+        historyCorrect++;
+      }
+      updateBestStreak();
+    };
+
+    // Init
+    showScreen('start');
+    renderLeaderboard();
+  </script>
+</body>
+</html>
